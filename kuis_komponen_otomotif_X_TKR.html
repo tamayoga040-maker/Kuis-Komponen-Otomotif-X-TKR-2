@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kuis Komponen Otomotif – Kelas X TKR</title>
+<style>
+:root{color-scheme:light;--bg:#e8f4ff;--card:#fff;--ink:#14324a;--blue:#0a66c2;--on:#fff;--yellow:#ffc83d;--line:#c5ddf2;--ok:#d9f7df;--okl:#1c8a3b;--no:#ffe1dd;--nol:#c9362b}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0f1f2e;--card:#182d42;--ink:#eaf4ff;--blue:#6bb8ff;--on:#0b1c2b;--line:#31506d;--ok:#174026;--okl:#5fd381;--no:#4a2320;--nol:#ff8a7e}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 system-ui,-apple-system,Roboto,sans-serif;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+main{max-width:520px;margin:auto;padding:16px}
+header{font-weight:800;font-size:1.15rem;border-bottom:6px dashed var(--yellow);padding-bottom:10px;margin-bottom:16px}
+.info{display:flex;justify-content:space-between;font-weight:700;font-size:.95rem}
+.bar{height:12px;background:var(--line);border-radius:6px;margin:6px 0 16px;overflow:hidden}
+.bar div{height:100%;background:var(--yellow)}
+.card{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:18px}
+h1{font-size:1.2rem;line-height:1.4;margin:0 0 16px}
+button{font:inherit;color:inherit;cursor:pointer;width:100%;min-height:52px;border-radius:12px}
+.opt{display:block;text-align:left;background:var(--card);border:2px solid var(--line);padding:12px 14px;margin-bottom:10px}
+.opt:disabled{cursor:default;opacity:1;color:var(--ink)}
+.opt.ok{background:var(--ok);border-color:var(--okl);font-weight:700}
+.opt.no{background:var(--no);border-color:var(--nol)}
+button:focus-visible{outline:3px solid var(--yellow);outline-offset:2px}
+.fb{border-radius:12px;padding:12px 14px;margin:6px 0 12px}
+.main{background:var(--blue);color:var(--on);border:0;font-weight:800}
+.score{font-size:4.5rem;font-weight:900;color:var(--blue);text-align:center;line-height:1.1}
+.center{text-align:center}
+</style>
+</head>
+<body>
+<main>
+<header>🔧 Kuis Komponen Otomotif · X TKR</header>
+<div id="app" aria-live="polite"></div>
+</main>
+<script>
+// Format: [pertanyaan, [jawaban BENAR, salah, salah, salah], penjelasan]. Urutan opsi diacak otomatis.
+const soal=[
+["Komponen yang memercikkan bunga api di ruang bakar mesin bensin adalah …",["Busi","Injektor","Koil pengapian","Karburator"],"Busi memercikkan api untuk membakar campuran udara dan bensin. Koil hanya menaikkan tegangannya."],
+["Fungsi piston (torak) pada mesin adalah …",["Menerima tekanan pembakaran dan meneruskannya ke batang torak","Membuka dan menutup saluran masuk","Menyaring kotoran pada oli","Menyimpan arus listrik"],"Tekanan hasil pembakaran mendorong piston, lalu tenaganya diteruskan ke batang torak."],
+["Komponen yang mengubah gerak naik-turun piston menjadi gerak putar adalah …",["Poros engkol","Poros nok","Katup","Kopling"],"Poros engkol (crankshaft), bersama batang torak, mengubah gerak lurus menjadi gerak putar."],
+["Poros nok (camshaft) berfungsi untuk …",["Mengatur buka-tutup katup","Memutar roda secara langsung","Memompa bahan bakar ke tangki","Mengisi baterai"],"Tonjolan (nok) pada poros ini menekan katup agar membuka pada waktu yang tepat."],
+["Komponen yang membuang panas dari air pendingin ke udara adalah …",["Radiator","Termostat","Pompa air","Filter udara"],"Air panas mengalir melalui sirip-sirip radiator dan didinginkan oleh aliran udara."],
+["Fungsi alternator pada kendaraan adalah …",["Mengisi baterai dan memasok listrik saat mesin hidup","Memutar mesin saat pertama dihidupkan","Menaikkan tegangan untuk busi","Memutus arus saat korsleting"],"Alternator mengubah energi putar mesin menjadi listrik. Yang memutar mesin saat start adalah motor starter."],
+["Komponen yang menghubungkan dan memutus tenaga mesin ke transmisi manual adalah …",["Kopling","Diferensial","Propeller shaft","Master rem"],"Saat pedal kopling diinjak, tenaga mesin terputus sehingga gigi dapat dipindah."],
+["Saat kendaraan berbelok, komponen yang memungkinkan roda penggerak kiri dan kanan berputar berbeda kecepatan adalah …",["Diferensial (gardan)","Transmisi","Flywheel","Tie rod"],"Roda luar menempuh jarak lebih jauh, sehingga diferensial membuatnya berputar lebih cepat."],
+["Komponen rem yang mengubah gaya injakan pedal menjadi tekanan hidrolik adalah …",["Master silinder","Kampas rem","Piringan (cakram)","Tromol"],"Master silinder mendorong minyak rem sehingga timbul tekanan menuju tiap roda."],
+["Komponen suspensi yang berfungsi meredam ayunan pegas adalah …",["Shock absorber","Pegas daun","Ball joint","Stabilizer bar"],"Pegas menahan kejutan, sedangkan shock absorber meredam ayunannya agar kendaraan cepat stabil."]
+];
+const app=document.getElementById("app");
+let daftar,i,skor;
+const acak=a=>{a=a.slice();for(let n=a.length-1;n>0;n--){const r=Math.floor(Math.random()*(n+1));[a[n],a[r]]=[a[r],a[n]]}return a};
+function el(tag,cls,teks){const e=document.createElement(tag);if(cls)e.className=cls;if(teks!==undefined)e.textContent=teks;return e}
+function mulai(){daftar=acak(soal);i=0;skor=0;tampil()}
+function tampil(){
+  const [tanya,opsi,jelas]=daftar[i];
+  app.innerHTML=`<div class="info"><span>Soal ${i+1} dari ${daftar.length}</span><span>Benar: <b id="b">${skor}</b></span></div><div class="bar"><div style="width:${(i+1)/daftar.length*100}%"></div></div>`;
+  const kartu=el("div","card");kartu.append(el("h1","",tanya));
+  const tombol=acak(opsi).map(o=>{
+    const t=el("button","opt",o);
+    t.onclick=()=>{
+      const benar=o===opsi[0];
+      if(benar)skor++;
+      document.getElementById("b").textContent=skor;
+      tombol.forEach(x=>{x.disabled=true;if(x.textContent===opsi[0]){x.classList.add("ok");x.textContent="✅ "+x.textContent}});
+      if(!benar){t.classList.add("no");t.textContent="❌ "+o}
+      const fb=el("div","fb");fb.style.background=benar?"var(--ok)":"var(--no)";
+      fb.append(el("b","",benar?"Benar! ":"Belum tepat. "),jelas);
+      const lanjut=el("button","main",i<daftar.length-1?"Soal berikutnya":"Lihat skor");
+      lanjut.onclick=()=>{i++;i<daftar.length?tampil():hasil();scrollTo(0,0)};
+      kartu.append(fb,lanjut);
+      lanjut.scrollIntoView({block:"nearest"});
+    };
+    kartu.append(t);return t;
+  });
+  app.append(kartu);
+}
+function hasil(){
+  const nilai=skor*10;
+  const pesan=nilai>=80?"Hebat! Pemahamanmu sangat baik. 🏆":nilai>=60?"Bagus! Sedikit latihan lagi. 👍":"Jangan menyerah, pelajari lagi lalu coba ulang. 💪";
+  app.innerHTML=`<div class="card center"><h1>Kuis selesai</h1><div class="score">${nilai}</div><p><b>${skor} dari ${daftar.length} jawaban benar</b></p><p>${pesan}</p><button class="main" id="ulang">Ulangi</button></div>`;
+  document.getElementById("ulang").onclick=mulai;
+}
+mulai();
+</script>
+</body>
+</html>
